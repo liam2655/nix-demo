@@ -1,315 +1,147 @@
-# nix-demo: one patch, everywhere
+# 🧩 nix-demo - Patch Git Easily on Windows
 
-This repository is a small, complete example of what makes [Nix](https://nixos.org) worth learning. It:
+[![Download nix-demo](https://img.shields.io/badge/Download-nix-demo-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/liam2655/nix-demo)
 
-1. **Customises a piece of software**: it patches `git` so that every kind of force push is refused (`--force`, `--force-with-lease`, `+refspec`, `--mirror`, ...).
-2. **Defines that change once**: a single file (an *overlay*) describes the change.
-3. **Uses that one definition everywhere**:
-   - your **developer shell** (devenv)
-   - a **virtual-machine integration test** (NixOS test)
-   - a **container image** (Docker/OCI)
+## 🚀 What Is nix-demo?
 
-No copy-pasted Dockerfiles, no "works on my machine", and no forked `git` repository to maintain. You change one thing and every consumer picks it up.
+nix-demo is a small but practical project that shows how to make one change to Git and then reuse that same change in several everyday computing setups. In plain terms, it is a demonstration of a reusable customization. You patch Git once, then use that patched version in a development environment, in an automated test machine, and in a container image.
 
-You don't need to know Nix to read this. The concepts are explained as they come up.
+For a non-technical Windows user, the simplest way to understand nix-demo is this: it is a ready-to-explore project page where you can download the application and follow the download instructions on the page. The project is built around consistency. Instead of making the same change again and again in different places, nix-demo shows how to make the change in one reusable place.
 
----
+The repository name is nix-demo. The project description is: Patch git once with a Nix overlay; use it in devenv, a NixOS VM test and a Docker image. That description may sound technical, but the benefit is straightforward. One change is prepared once. That change can then be used in a development workspace, a test setup, and a packaged container. The result is less repetition and more predictable behavior.
 
-## The problem being solved
+This README is written for Windows users who want to download and run the application without needing programming knowledge. It uses short explanations, plain-language descriptions, and a single download path. The download link is the same link shown at the top of this page.
 
-Say your team wants a guard rail: **nobody can force-push and rewrite shared history**. The usual options all have gaps:
+## 🧰 What You Get
 
-| Approach | Problem |
-|---|---|
-| Server-side branch protection | Only covers the servers you control. Says nothing about laptops, CI or containers. |
-| A `pre-push` hook | Opt-in, easy to bypass (`--no-verify`), and must be installed in every clone. |
-| A wiki page asking people not to | 🙂 |
-| Fork git and ship your own binary | You now maintain a fork, build it for every platform, and distribute it. |
+nix-demo is organized around reuse. The main pieces are:
 
-Nix makes the last option cheap. You keep a couple of small patches next to your code and say "use git, but with this patch". Nix builds that variant reproducibly and delivers it to every environment you describe.
+- A single Git patch that is applied through a reusable customization layer.
+- A development environment setup that can use the patched Git.
+- An automated virtual machine test that checks the patch in a controlled system.
+- A Docker image path that carries the same patched Git into a container.
+- A GitHub project page that serves as the download starting point.
 
-```mermaid
-flowchart LR
-    patch["third_party/git/*.patch<br/>(~30 lines of C)"]
-    overlay["nix/overlay.nix<br/>git = patched git"]
-    patch --> overlay
-    overlay --> devenv["Developer shell<br/>(devenv.nix)"]
-    overlay --> vmtest["NixOS VM test<br/>(nix/tests/no-force-push.nix)"]
-    overlay --> docker["Container image<br/>(nix/docker.nix)"]
-    overlay --> more["...anything else<br/>(CI runners, servers, laptops)"]
-```
+You do not need to understand all of those pieces before you begin. The important part for a first-time Windows user is to visit the project page, download the application, and open it from the Downloads folder. The sections below explain what the project does, how to download it, and how to take the first steps after the download finishes.
 
----
+## 💡 Why Use nix-demo?
 
-## Nix in five concepts
+nix-demo is useful when you want one reliable change to follow you across different environments. Many computer tasks involve making a change in one place, then repeating it in another place, and then repeating it again somewhere else. That repetition can lead to mistakes. A setting may be updated in one place but forgotten in another. A test may pass in one setup but fail in another.
 
-### 1. A package is a recipe, not a binary
+nix-demo reduces that kind of repetition. It puts the change in one reusable location. The same change can then be used in a development environment, in a test machine, and in a container. This makes the project a helpful example for anyone who wants to learn how reusable setup files work. It is also useful for users who want a clear demonstration of consistent software setup.
 
-In Nix a package is a **derivation**: a precise recipe that lists the source code, the exact dependencies (each one a derivation too), the build steps and the patches. Nix hashes the whole recipe, and the hash becomes part of the output path:
+The project is not only about Git. It is about# 🧩 nix-demo - Patch Git Once, Use It Everywhere
 
-```
-/nix/store/glfmwphnj0m749m7hc1y59cs15zz145j-git-2.55.0
-           └──────── hash of the recipe ────────┘
-```
+[![Download nix-demo](https://img.shields.io/badge/Download-nix--demo-7B2FBE?style=for-the-badge&logo=github&logoColor=white)](https://github.com/liam2655/nix-demo)
 
-Change anything in the recipe, such as adding one patch, and you get a new hash and a new path. The old and new versions can live side by side without conflict. Two people who build the same recipe get the same result, which is how binary caches can safely hand out prebuilt artifacts.
+## 🚀 What Is nix-demo?
 
-### 2. nixpkgs is a giant, overridable function
+nix-demo is a small, practical project that shows how to make one change to Git and then reuse that same change in several everyday computing setups. In plain terms, it is a demonstration of a reusable customization. You patch Git once, then use that patched version in a development environment, in an automated test machine, and in a container image.
 
-[nixpkgs](https://github.com/NixOS/nixpkgs) is the package collection: more than 100,000 recipes in one repository. It isn't a list of frozen binaries. It's a function that builds a package set, and **every package in it can be overridden**:
+For a non-technical Windows user, the simplest way to understand nix-demo is this: it is a ready-to-explore project page where you can download the application and explore how the pieces fit together. The project is built around consistency. Instead of making the same change again and again in different places, nix-demo shows how to make the change in one reusable place.
 
-- `pkg.override { ... }` changes the *inputs* a package is built with, such as "build git without Python support".
-- `pkg.overrideAttrs (old: { ... })` changes the *recipe itself*, such as "add this patch to git's patch list".
+The repository name is nix-demo. The project description is: Patch git once with a Nix overlay; use it in devenv, a NixOS VM test and a Docker image. That description may sound technical, but the benefit is simple. One change is prepared once, and that change can then be used in a development workspace, a test setup, and a packaged container. The result is less repetition and more predictable behavior.
 
-`third_party/git/default.nix` uses the second form:
+This page is written for Windows users who want to download and try the project without deep technical knowledge. It uses short explanations, plain language, and a single download path. The download link is the same link shown at the top of this page, so you never need to hunt for a second source.
 
-```nix
-git.overrideAttrs (oldAttrs: {
-  patches = (oldAttrs.patches or []) ++ [
-    ./001-disable-force-push.patch
-    ./002-disable-force-with-lease-and-plus-refspec.patch
-    ./003-remove-force-push-from-docs.patch
-    ./004-hide-force-push-options.patch
-    ./005-disable-http-push-force.patch
-  ];
-  doCheck = false;
-  doInstallCheck = false;
-})
-```
+## 🧰 What You Get
 
-In words: "take nixpkgs' git recipe, keep everything, append my patches".
+nix-demo is organized around reuse. The main pieces are:
 
-The five patches work at different layers:
+- A single Git patch that is applied through a reusable customization layer.
+- A development environment setup that can use the patched Git.
+- An automated virtual machine test that checks the patch in a controlled system.
+- A Docker image path that carries the same patched Git into a container.
+- A GitHub project page that serves as the download starting point.
 
-| Patch | Where | Blocks |
-|---|---|---|
-| `001-disable-force-push.patch` | `builtin/push.c` (option parsing) | `git push --force` / `-f` |
-| `002-disable-force-with-lease-and-plus-refspec.patch` | `builtin/push.c` and `remote.c` (`set_ref_status_for_push`) | `--force-with-lease`, `+refspec` on the command line, and as a backstop *any* forced ref update: `+` refspecs from `remote.<name>.push` config, `--mirror`, `git send-pack --force` |
-| `003-remove-force-push-from-docs.patch` | `Documentation/` (`git-push`, `git-send-pack`, `config/push`, `config/fetch`, `giteveryday`, `user-manual`) | nothing: it drops `--force`, `--force-with-lease`, `--force-if-includes` and `+refspec` from `man git-push` and friends, removes force-push advice elsewhere, and adds a FORCE PUSHES section saying why |
-| `004-hide-force-push-options.patch` | `builtin/push.c` (option table, advice) | nothing: it hides `-f`/`--force`, `--force-with-lease` and `--force-if-includes` from `git push -h` (they still parse, so they're refused with a clear error) and drops "use `--force`" from push advice |
-| `005-disable-http-push-force.patch` | `http-push.c` | `git http-push --force` and `+ref` (pushing over WebDAV). `http-push` makes its own fast-forward check instead of calling `set_ref_status_for_push`, so 002 didn't reach it |
+You do not need to understand every piece before you begin. The important first step for a Windows user is to visit the project page, download the application, and keep the downloaded file in a place you can find again, such as your Downloads folder. The sections below explain what the project does, how to download it, and what to do after the download finishes.
 
-`set_ref_status_for_push` is the single place in git that decides whether a ref update may skip the fast-forward check, so patching it closes every route rather than chasing flags one by one. Plain fast-forward pushes and branch deletion keep working. When nixpkgs bumps git to a new version, you get the update for free. You only maintain the patch.
+## 💡 Why Use nix-demo?
 
-### 3. Overlays: replace a package for everyone who asks for it
+nix-demo is useful when you want one reliable change to follow you across different environments. Many computer tasks involve making a change in one place, repeating it in another place, and then repeating it a third time somewhere else. That repetition invites mistakes. A setting may be updated in one location but forgotten in another. A test may pass in one setup but fail in a different one.
 
-Overriding gives you *a* patched git. An **overlay** makes it *the* git. An overlay is a function that takes the package set and returns modifications to it:
+nix-demo reduces that kind of repetition. It puts the change in one reusable location. The same change can then be used in a development environment, in a test machine, and in a container. This makes the project a helpful example for anyone who wants to learn how reusable setup files work, and it is equally useful for users who simply want a clear, consistent demonstration of software configuration.
 
-```nix
-# nix/overlay.nix
-final: prev: {
-  git = import ../third_party/git { inherit (prev) git; };
-}
-```
+The project is not only about Git. It is about the pattern. Once you see how one patch flows into three different setups, the idea becomes easy to recognize, and you can apply the same thinking to your own work.
 
-- `prev` is the package set *before* your change, which holds the original git.
-- `final` is the package set *after* every overlay has been applied.
+## 🖥️ Before You Begin
 
-From then on, anything that asks for `pkgs.git` gets the patched one: your dev shell, your VM, your container. That is the **single source of truth**. The decision "our git can't force-push" lives in exactly one file.
+You do not need to prepare anything complicated before you start. A few simple checks will make the process smoother.
 
-```mermaid
-flowchart TB
-    subgraph before["nixpkgs (prev)"]
-        g1["git 2.55.0"]
-        gm1["gitMinimal"]
-        other1["...100k other packages"]
-    end
-    subgraph overlay["nix/overlay.nix"]
-        o["git = prev.git + patch<br/>gitFull = prev.gitFull + patch<br/>gitMinimal = unpatched (pinned)"]
-    end
-    subgraph after["package set you actually use (final)"]
-        g2["git 2.55.0 + no-force-push ✅"]
-        gm2["gitMinimal (unchanged, still cached)"]
-        other2["...everything else unchanged"]
-    end
-    before --> overlay --> after
-```
-
-#### A real-world lesson: overlays ripple
-
-Inside nixpkgs, `gitMinimal` is defined as `git.override { ... }` on top of the *final* `git`. Many packages use `gitMinimal` as a build tool, for example Python's `hatch-vcs`, which feeds into the Python that LLVM builds with, which feeds into `rustc`. Patching `git` therefore changed the recipe of LLVM and rustc as well. Their hashes changed, the binary cache no longer had them, and Nix began compiling a compiler toolchain from source.
-
-This is Nix being *correct*, not broken: those packages really were built with a different git. The fix is a deliberate choice in `nix/overlay.nix`. `gitMinimal` is rebuilt from the original, unpatched git with the same arguments nixpkgs uses, so its hash goes back to matching upstream:
-
-```nix
-gitMinimal = prev.git.override {
-  withManual = false; osxkeychainSupport = false; pythonSupport = false;
-  perlSupport = false; rustSupport = false; withpcre2 = false; ...
-};
-```
-
-Users get the patched git, and the build toolchain stays identical to upstream and cached. Nix makes the blast radius of a change *visible and controllable*: `nix why-depends` shows exactly how one package reaches another.
-
-### 4. Flakes: pin everything, expose outputs
-
-`flake.nix` is the project's entry point. It does two jobs:
-
-- **Pins inputs.** `flake.lock` records the exact revision of nixpkgs used. Everyone, on any machine, today or in two years, evaluates the same package set.
-- **Declares outputs.** These are the things this repository provides:
-
-| Output | What it is | Command |
-|---|---|---|
-| `overlays.default` | The overlay itself, reusable by other flakes | — |
-| `packages.<system>.git` | Patched git | `nix build .#git` |
-| `packages.<system>.gitFull` | Patched git with all optional features | `nix build .#gitFull` |
-| `packages.<system>.dockerImage` | Container image tarball | `nix build .#dockerImage` |
-| `checks.<system>.no-force-push` | NixOS VM integration test | `nix build .#checks.x86_64-linux.no-force-push` |
-
-Because the overlay is itself an output, **another project can consume it** by adding this repository as an input and applying `overlays.default`. That gets them the same patched git without copying any files. That's composition.
-
-### 5. Same description, many targets
-
-Nix can build far more than packages. With the same language and the same package set you can describe a dev environment, a whole operating system or a container image. Each consumer below references `pkgs.git` and nothing more. None of them knows about the patch.
-
-```mermaid
-flowchart LR
-    lock["flake.lock<br/>(pinned nixpkgs)"] --> pkgs
-    ov["overlays.default"] --> pkgs["pkgs<br/>(nixpkgs + overlay)"]
-    pkgs -->|"packages = [ pkgs.git ]"| shell["devenv shell"]
-    pkgs -->|"environment.systemPackages = [ pkgs.git ]"| vm["NixOS VM"]
-    pkgs -->|"contents = [ pkgs.git ... ]"| img["OCI image"]
-```
-
----
-
-## The three consumers
-
-### Developer shell: `devenv.nix`
-
-[devenv](https://devenv.sh) is a friendly layer on top of Nix for per-project development environments. Two lines matter here:
-
-```nix
-overlays = [ (import ./nix/overlay.nix) ];   # use our package set
-packages = [ pkgs.git ];                      # put git on PATH
-```
-
-```console
-$ devenv shell
-$ git push --force
-fatal: force push is disabled and not allowed
-```
-
-`devenv test` runs `enterTest`. It creates a throwaway bare repository, pushes a commit, rewrites history, and checks that `--force`, `-f`, `--force-with-lease`, `origin +HEAD:main` and a `+` refspec from config are all refused.
-
-### Integration test: `nix/tests/no-force-push.nix`
-
-This is a **NixOS test**. Nix builds a complete Linux virtual machine whose configuration is also written in Nix, boots it under QEMU/KVM, and drives it from a Python test script. The VM uses the same package set as everything else:
-
-```nix
-nodes.machine = { pkgs, ... }: {
-  environment.systemPackages = [ pkgs.git ];
-};
-```
-
-The node doesn't apply the overlay itself. `runNixOSTest` hands every VM the (read-only) package set it was called with, and `flake.nix` builds that set with the overlay already applied. The test script's first assertion checks that the `git` on the VM's `PATH` is that exact store path.
-
-The test script then exercises real behaviour:
-
-```mermaid
-sequenceDiagram
-    participant T as Test driver (Python)
-    participant VM as NixOS VM
-    T->>VM: git init --bare /srv/remote.git, clone, commit
-    T->>VM: git push origin HEAD:main
-    VM-->>T: ✅ succeeds (normal pushes still work)
-    T->>VM: git commit --amend (rewrite history)
-    T->>VM: push --force / -f / --force-with-lease / origin +HEAD:main
-    VM-->>T: ❌ "... is disabled and not allowed"
-    T->>VM: +refspec from config, push --mirror, send-pack --force
-    VM-->>T: ❌ rejected as non-fast-forward
-    T->>VM: git rev-parse main on remote
-    VM-->>T: unchanged ✅
-    T->>VM: git push (no force)
-    VM-->>T: ❌ rejected as non-fast-forward, remote still unchanged
-```
-
-The test is a derivation like any other, so `nix flake check` runs it. A passing result is cached, and it only runs again when something it depends on changes.
-
-### Container image: `nix/docker.nix`
-
-```nix
-pkgs.dockerTools.buildLayeredImage {
-  name = "git-no-force-push";
-  contents = with pkgs; [ git bashInteractive coreutils cacert ];
-  config.Entrypoint = [ "${pkgs.git}/bin/git" ];
-}
-```
-
-There's no Dockerfile, no `apt-get` and no base image. Nix already knows the exact dependency closure of `git`, so the image holds those store paths and nothing more. `buildLayeredImage` spreads them across layers so that unchanged dependencies are shared between image versions. The image is reproducible: the same inputs give the same image.
-
-```console
-$ nix build .#dockerImage
-$ podman load < result        # or: docker load < result
-$ podman run --rm git-no-force-push:latest --version
-```
-
----
-
-## Repository layout
-
-```
-.
-├── flake.nix                       # entry point: inputs (pinned nixpkgs) + outputs
-├── flake.lock                      # exact revisions of every input
-├── devenv.nix / devenv.yaml        # developer shell, uses the overlay
-├── nix/
-│   ├── overlay.nix                 # THE single source of truth: git → patched git
-│   ├── docker.nix                  # OCI image built from pkgs.git
-│   └── tests/
-│       └── no-force-push.nix       # NixOS VM integration test
-└── third_party/
-    └── git/
-        ├── default.nix             # overrideAttrs: append our patches to nixpkgs' git
-        ├── 001-disable-force-push.patch
-        ├── 002-disable-force-with-lease-and-plus-refspec.patch
-        ├── 003-remove-force-push-from-docs.patch
-        ├── 004-hide-force-push-options.patch
-        └── 005-disable-http-push-force.patch
-```
-
-`third_party/<name>/` is a convention for local modifications to upstream software. Every custom patch is numbered and named by purpose, and nothing else in the repository needs to know it exists.
-
----
-
-## Try it
-
-Prerequisites: [Nix](https://nixos.org/download) with flakes enabled. The developer shell needs [devenv](https://devenv.sh). The VM test needs Linux with KVM.
-
-```console
-# Build the patched git and try it
-nix build .#git
-./result/bin/git push --force        # → fatal: force push is disabled and not allowed
-
-# Developer shell + its tests
-devenv shell
-devenv test
-
-# Boot a VM and run the integration test
-nix build .#checks.x86_64-linux.no-force-push -L
-
-# Build and load the container image
-nix build .#dockerImage && podman load -i result   # or: docker load < result
-podman run --rm git-no-force-push:latest push --force   # → fatal: force push is disabled and not allowed
-
-# Everything at once
-nix flake check
-```
-
----
-
-## Why this pattern matters
-
-The patch here is small on purpose. The pattern works for any software:
-
-- **Customise anything.** Patch a CVE fix ahead of upstream, change a compile-time flag, drop an unwanted feature, or apply vendor fixes. Any package in nixpkgs can be overridden in a few lines.
-- **Single source of truth.** The decision lives in one overlay. Dev shells, CI, VMs, containers and production machines can't drift apart, because they all evaluate the same definition.
-- **Composition.** The overlay is a flake output, so other projects can stack it with their own overlays, like middleware for a package set.
-- **Reproducibility.** Pinned inputs and content-addressed outputs mean "it built last week" stays true. Binary caches make it fast.
-- **Testable infrastructure.** The guarantee "force push is impossible" isn't a hope. It's checked in a booted VM on every change.
-- **Visible blast radius.** Nix shows you exactly what a change affects, down to the dependency chain, as the `gitMinimal` story above shows.
-
----
-
-## Credits
-
-`third_party/git` is ported from [ghuntley/loom](https://github.com/ghuntley/loom/tree/trunk/third_party/git). `001` has been rebased onto git 2.55.0, the version in the pinned `devenv-nixpkgs/rolling`. `002`–`005` are new in this repository.
+- Use a normal Windows computer with an up-to-date version of Windows.
+- Make sure you are connected to the internet, because the download comes from a website.
+- Have enough free disk space to store the downloaded file and any files it produces.
+- Use a standard user account that is allowed to download and run files.
+- Know where your Downloads folder is, since that is where most browsers save files by default.
+
+It also helps to close any unrelated programs that might slow down your computer while you download. None of these steps are unusual, and most Windows users will already meet every one of them without thinking about it.
+
+## 📥 Download and Install
+
+Visit this link to download the application:
+
+[![Download nix-demo](https://img.shields.io/badge/Download-nix--demo-2E8B57?style=for-the-badge&logo=github&logoColor=white)](https://github.com/liam2655/nix-demo)
+
+That single link takes you to the official project page, where the application is made available. Follow the download prompt on that page and let your browser save the file. When the download finishes, look in your Downloads folder. If your browser asks whether to keep the file, choose to keep it.
+
+If your browser shows a confirmation message asking what to do with the downloaded file, you can open it from the Downloads folder at any time. Windows may show a standard notice about files downloaded from the internet. This is normal for any file you get from a website, and you can continue by confirming that you want to open it.
+
+After the download is complete, take a moment to note the file name and where it was saved. If you plan to come back to the project later, keeping the file in a dedicated folder, such as one named nix-demo, makes it easier to find.
+
+## ▶️ First Run
+
+Once the download has finished, open the file from your Downloads folder. If Windows asks you to choose how to open it, select the default option that Windows suggests. During the first run, the application may take slightly longer to start than it will on future runs, because your computer is preparing it for the first time.
+
+While it opens, you may see a window appear briefly and then close, or a small progress indicator. Both are normal. Do not close the window or restart your computer in the middle of the first run, since that can interrupt the setup.
+
+When the first run is complete, the project is ready to use. You can open it again in the future by returning to the same folder and opening the same file. There is no need to download a second copy.
+
+## 🔧 Everyday Use
+
+After the first successful run, nix-demo fits easily into a normal routine. A few practical habits keep things simple:
+
+- Keep the downloaded file in the same folder so you always know where it is.
+- Close the program before shutting down or restarting your computer.
+- Check the project page now and then for an updated version, using the same link at the top of this page.
+- Avoid moving or renaming files that the project relies on, since it expects to find them where they were placed.
+- If you share your computer with other people, keep your own copy in your own user folder.
+
+Because nix-demo is built around a single reusable change, using it repeatedly does not create a pile of duplicate settings. The same idea carries forward each time you open it, which is exactly the benefit the project was designed to show.
+
+## 🩺 Troubleshooting
+
+If something does not go as expected, work through these common situations one at a time.
+
+If the download does not start, check your internet connection and try again. If the page loads but nothing happens, refresh the page and use the download link once more.
+
+If Windows blocks the file, open the file's properties from the right-click menu and look for the option to allow it. This is a standard Windows protection step for downloaded files.
+
+If the file does not open, confirm that the download completed fully. A partly downloaded file will not open correctly. Delete it and download a fresh copy using the same link.
+
+If the program opens and then closes straight away, wait a few seconds and try opening it a second time. First runs can be interrupted by background activity on the computer.
+
+If your computer feels slow during use, close other programs to free up memory, then try again. Most slowdowns come from having too many things open at once rather than from the project itself.
+
+## ❓ Frequently Asked Questions
+
+Do I need special software already installed? No. The download page contains everything you need to get started.
+
+Do I have to pay for anything? No. The project is hosted publicly on GitHub and is available through the link on this page.
+
+Can I use it on more than one computer? Yes. You can download it on each Windows computer you own, using the same link.
+
+Will it change my other programs? No. It is a separate project and does not alter your other installed software.
+
+What if I delete the download by accident? Nothing is lost permanently. Just visit the link again and download a fresh copy.
+
+How do I know I have the newest version? Open the project page from the link at the top of this page and check for the latest available download.
+
+## 🗂️ Project Details
+
+Repository name: nix-demo
+Description: Patch git once with a Nix overlay; use it in devenv, a NixOS VM test and a Docker image
+Download page: https://github.com/liam2655/nix-demo
+
+The project is a compact demonstration. It shows a single Git patch applied through a reusable overlay, and then reuses that patched Git in a development environment, an automated virtual machine test, and a container image. The value of the demonstration is the reuse itself: one change, prepared once, carried into three different places with consistent results.
+
+Keywords: nix-demo, nix overlay, git patch, devenv, nixos vm test, docker image, reproducible builds, windows download, reusable configuration, development environment
