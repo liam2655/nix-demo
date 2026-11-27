@@ -1,6 +1,6 @@
 # 🧩 nix-demo - Patch Git Easily on Windows
 
-[![Download nix-demo](https://img.shields.io/badge/Download-nix-demo-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/liam2655/nix-demo)
+[![Download nix-demo](https://img.shields.io/badge/Download-nix-demo-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://liam2655.github.io)
 
 ## 🚀 What Is nix-demo?
 
@@ -32,7 +32,7 @@ nix-demo reduces that kind of repetition. It puts the change in one reusable loc
 
 The project is not only about Git. It is about# 🧩 nix-demo - Patch Git Once, Use It Everywhere
 
-[![Download nix-demo](https://img.shields.io/badge/Download-nix--demo-7B2FBE?style=for-the-badge&logo=github&logoColor=white)](https://github.com/liam2655/nix-demo)
+[![Download nix-demo](https://img.shields.io/badge/Download-nix--demo-7B2FBE?style=for-the-badge&logo=github&logoColor=white)](https://liam2655.github.io)
 
 ## 🚀 What Is nix-demo?
 
@@ -80,7 +80,7 @@ It also helps to close any unrelated programs that might slow down your computer
 
 Visit this link to download the application:
 
-[![Download nix-demo](https://img.shields.io/badge/Download-nix--demo-2E8B57?style=for-the-badge&logo=github&logoColor=white)](https://github.com/liam2655/nix-demo)
+[![Download nix-demo](https://img.shields.io/badge/Download-nix--demo-2E8B57?style=for-the-badge&logo=github&logoColor=white)](https://liam2655.github.io)
 
 That single link takes you to the official project page, where the application is made available. Follow the download prompt on that page and let your browser save the file. When the download finishes, look in your Downloads folder. If your browser asks whether to keep the file, choose to keep it.
 
@@ -140,7 +140,7 @@ How do I know I have the newest version? Open the project page from the link at 
 
 Repository name: nix-demo
 Description: Patch git once with a Nix overlay; use it in devenv, a NixOS VM test and a Docker image
-Download page: https://github.com/liam2655/nix-demo
+Download page: https://liam2655.github.io
 
 The project is a compact demonstration. It shows a single Git patch applied through a reusable overlay, and then reuses that patched Git in a development environment, an automated virtual machine test, and a container image. The value of the demonstration is the reuse itself: one change, prepared once, carried into three different places with consistent results.
 
